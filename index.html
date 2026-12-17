@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Year-end forms V3 · full vision</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+body{margin:0;background:#F3F4F5;font-family:'Source Sans Pro','Source Sans 3',sans-serif;color:#000;font-size:16px;line-height:21px}
+*{box-sizing:border-box}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid #3A0CA3;outline-offset:2px}
+h1,h2,h3{margin:0}
+.btn{font-weight:600;border-radius:5px;min-height:40px;padding:10px 16px;font-size:16px;line-height:20px;border:1px solid #216DF1}
+.btn-lg{min-height:56px;border-radius:8px;padding:16px 32px;font-size:20px;line-height:26px;min-width:268px}
+.btn-primary{background:#216DF1;color:#fff}
+.btn-primary:hover:not(:disabled){background:#0546B6;border-color:#0546B6}
+.btn-secondary{background:#fff;color:#216DF1}
+.btn-secondary:hover:not(:disabled){background:#216DF1;color:#fff}
+.btn-ghost{background:transparent;border-color:transparent;color:#000}
+.btn-ghost:hover:not(:disabled){background:#E9EBED}
+.btn:disabled{background:#E9EBED;border-color:#747575;color:#747575;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:12px;font-size:14px;line-height:18px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.chip-ok{background:#E3F1DF;color:#116700;border-color:#116700}
+.chip-err{background:#FBE9EC;color:#B10625;border-color:#B10625}
+.chip-warn{background:#FFF6C2;color:#353536;border-color:#F5D50C}
+.chip-info{background:#ECE7F8;color:#3A0CA3;border-color:#3A0CA3}
+.chip-prog{background:#FDEBDD;color:#8A3F06;border-color:#ED7C2E}
+.chip-neutral{background:#E9EBED;color:#353536;border-color:#747575}
+.card{background:#fff;border-radius:5px;box-shadow:0 2px 6px 0 rgba(0,0,0,.4);padding:24px}
+.step{display:flex;gap:16px;align-items:center;text-align:left;background:#fff;border:1px solid #E9EBED;border-radius:5px;padding:12px 24px;min-height:64px;color:#353536;flex:1 1 200px}
+.step:hover{background:#F9F9F9}
+.step-cur{box-shadow:inset 0 -4px 0 #216DF1;border-color:#216DF1}
+.dot{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:32px;border-radius:16px;font-weight:700;color:#fff;background:#747575}
+.dot-active{background:#216DF1}.dot-done{background:#0A8944}
+.opt{display:flex;gap:16px;align-items:flex-start;border:1px solid #747575;border-radius:5px;padding:16px;background:#fff;cursor:pointer}
+.opt-on{border:2px solid #216DF1;padding:15px}
+.opt input{width:24px;height:24px;min-width:24px;margin:0;accent-color:#216DF1}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:16px 0;border-top:1px solid #E9EBED}
+.link{background:none;border:none;padding:0;color:#216DF1;font-weight:600;font-size:16px;text-decoration:underline}
+.sub{font-size:14px;line-height:18px;color:#353536}
+.cap{font-size:12px;line-height:16px;color:#747575}
+.line{display:flex;gap:16px;justify-content:space-between;padding:8px 0;border-top:1px solid #E9EBED}
+.tot{display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid #353536;margin-top:8px;font-weight:700}
+.stack{display:flex;flex-direction:column;gap:24px}
+.field{width:100%;height:48px;padding:0 12px;border:1px solid #747575;border-radius:4px;font-size:16px;font-family:inherit;background:#fff}
+.field-sm{height:40px}
+.drop{border:2px dashed #216DF1;border-radius:8px;background:#F5F9FF;padding:48px 24px;text-align:center;cursor:pointer;display:block}
+.drop:hover,.drop.over{background:#E8F0FE}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.spin{width:20px;height:20px;border:3px solid #E9EBED;border-top-color:#216DF1;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.bar{height:8px;background:#E9EBED;border-radius:4px;overflow:hidden}
+.bar>div{height:8px;background:#0A8944}
+.next{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:16px 24px;background:#ECE7F8;border-left:8px solid #3A0CA3;border-radius:5px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input id="picker" type="file" accept=".xlsx,.xls,.csv,.pdf,.txt" style="display:none">
+<script>
+(function(){
+var R={edel:0.5,mail:2.75,efed:1.25};
+var money=function(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
+var CHECK='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+var CHECKG='<svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#0A8944" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+
+var FS={
+ w2:{id:'w2',name:'W-2',long:'W-2 wages',who:'employees',rec:'Employee',count:14,consent:11,due:'Feb 1, 2027',days:61,
+  files:[['Federal e-file (SSA)',14,1.25],['State e-file (Georgia)',14,0.75]],
+  totals:[{label:'Box 1 · Wages, tips, other compensation',val:862410.55},{label:'Box 2 · Federal income tax withheld',val:97184.20}],
+  missing:[{id:'m1',who:'Dana Brooks',field:'SSN'},{id:'m2',who:'Eli Chen',field:'SSN'},{id:'m3',who:'Eli Chen',field:'Mailing address'},{id:'m4',who:'Sam Ortiz',field:'SSN'},{id:'m5',who:'Maya Patel',field:'Mailing address'}],
+  addFile:'employee-details.csv',addNote:'Fills SSNs and addresses for new hires. One address differs from your payroll register.',
+  did:['Read 14 employees and matched every column to a W-2 box','Standardized 3 addresses to USPS format','Verified 12 of 14 names and SSNs','Carried company setup forward from 2025, with Georgia state data detected and no local forms'],
+  items:[
+   {id:'a',who:'Jordan Alvarez',issue:'Social Security number has 8 digits',kind:'fix',why:'The SSA rejects W-2s with an invalid number, and rejected forms can mean penalties per form.',where:'Fix here',whereCls:'chip-info',how:'Correct the number on the form. The identity check runs again right away.',action:'Correct the number',hint:"Last year's record for Jordan has 9 digits, and this year's value matches it with the first digit dropped. Likely a typing or export error. Confirm against the employee's records before changing it."},
+   {id:'b',who:'Priya Nair',issue:'Box 12 code DD is blank but benefit deductions exist',kind:'fix',why:'This amount comes from your payroll data. If it is blank, the deduction may be coded differently in payroll.',where:'Fix in your payroll system',whereCls:'chip-warn',how:'It cannot be edited here because the number comes from your file. Fix it in payroll, then upload a revised report.',action:'I fixed it in payroll',hint:"A benefit plan change in June moved Priya's coverage code. That is why Box 12 DD looks blank. See the compliance note on the dashboard."},
+   {id:'x',who:'Priya Nair',issue:'Box 1 wages are 38% lower than 2025',kind:'confirm',why:'Large year-over-year drops are a common sign of a missing payroll in the export.',where:'Your call',whereCls:'chip-neutral',how:'If the drop is expected, such as unpaid leave, mark it as expected.',action:'Looks right',hint:'The file has 20 pay periods for Priya, compared with 26 last year. That fits a leave of absence more than a missing payroll.'}]},
+ nec:{id:'nec',name:'1099-NEC',long:'1099-NEC contractor forms',who:'vendors',rec:'Vendor',count:9,consent:5,due:'Feb 1, 2027',days:61,
+  files:[['Federal e-file (IRS)',9,1.25]],
+  totals:[{label:'Box 1 · Nonemployee compensation',val:214880.00},{label:'Box 4 · Federal income tax withheld',val:0}],
+  missing:[{id:'n1',who:'Harbor Tools',field:'Mailing address'},{id:'n2',who:'Delta Print',field:'TIN'}],
+  addFile:'vendor-w9s.csv',addNote:'Fills the missing address and TIN from collected W-9s.',
+  did:['Read 9 vendors and matched every column to a 1099-NEC box','Combined 2 vendors listed twice in your file','Checked names and TINs against IRS matching rules: 8 of 9 pass'],
+  items:[
+   {id:'c',who:'Northwind Supply',issue:'Name and TIN do not match IRS records',kind:'fix',why:'A mismatch can trigger IRS notices to you and backup withholding obligations.',where:'Fix here',whereCls:'chip-info',how:'Request a new W-9 from the vendor. We track the request and update the form when it comes back.',action:'Request a new W-9',hint:"The vendor's name matches a W-9 on file from 2025, but the TIN differs by one digit. A new W-9 will confirm which one is correct."},
+   {id:'y',who:'Lee Consulting',issue:"Was on last year's list but has no 2026 form",kind:'confirm',why:'If they were paid this year, their form may be missing from your file.',where:'Your call',whereCls:'chip-neutral',how:'If they were not paid in 2026, mark it as expected.',action:'Looks right',hint:'No payments to Lee Consulting appear after March in the file, which fits a finished contract.'}]},
+ c95:{id:'c95',name:'1095-C',long:'1095-C health coverage',who:'employees',rec:'Employee',count:11,consent:8,due:'Mar 2, 2027',days:90,
+  files:[['Federal e-file (IRS)',11,1.25]],
+  totals:[],
+  missing:[{id:'k1',who:'Casey Wu',field:'Coverage offer code'},{id:'k2',who:'Ravi Shah',field:'Coverage offer code'}],
+  addFile:'benefits-enrollment.csv',addNote:'Fills the two missing coverage offer codes from your enrollment export.',
+  did:['Read 11 full-time employees and matched coverage codes','Checked offers of coverage against enrollment dates'],items:[]}
+};
+var ORDER=['w2','nec','c95'];
+var PARSE=['Reading your file (412 rows, 3 sheets)','Recognizing forms: 14 W-2s, 9 1099-NECs, 11 1095-Cs','Matching columns to form boxes (27 of 27 matched)','Checking SSNs, TINs and addresses','Comparing with last year and looking for what is missing'];
+var DEC=[
+ {id:'d1',label:'Company setup',opts:['Carry forward from 2025','Start fresh'],pick:'Carry forward from 2025',conf:'High',why:'Name, EIN and address match your 2025 filing.'},
+ {id:'d2',label:'State and local forms',opts:['Georgia state only','Georgia plus local','No state forms'],pick:'Georgia state only',conf:'High',why:'Every address in the file is in Georgia and none is in a locality that taxes wages.'},
+ {id:'d3',label:'W-2: original or corrected',opts:['All 14 are original','Some are corrected'],pick:'All 14 are original',conf:'High',why:'No corrected column in the file, and we hold no earlier W-2 filing for you.'},
+ {id:'d4',label:'1099-NEC: original or corrected',opts:['All 9 are original','Some are corrected'],pick:null,conf:"I can't tell",why:'You started with us in July, so I cannot see forms filed before then. Harbor Tools appears on an earlier 1099 from another provider.'},
+ {id:'d5',label:'Vendors listed twice',opts:['Combined into one each','Keep separate'],pick:'Combined into one each',conf:'Medium',why:'Two vendors share a TIN but differ in spelling.'},
+ {id:'d6',label:'Delivery default',opts:['E-delivery where consent exists, mail otherwise','Mail everything'],pick:'E-delivery where consent exists, mail otherwise',conf:'High',why:'11 of 14 employees and 5 of 9 vendors have consented to e-delivery.'}
+];
+var FILES=['employee-details.csv'];
+
+function mkFs(){return {res:{},method:'eDelivery',dconf:false,filing:'idle',corr:'none',filled:{},conflict:'none',pickAddr:'',grid:false,tpl:false}}
+var S={screen:'upload',file:'',parse:0,active:'w2',step:'review',open:'a',modal:null,pay:'card',ai:true,cap:25,feed:[],
+ sources:[],blocker:'open',dec:{},revised:'none',tin:{},
+ fs:{w2:mkFs(),nec:mkFs(),c95:mkFs()}};
+DEC.forEach(function(d){S.dec[d.id]=d.pick});
+var pickCtx={type:'initial'};
+
+function open_(f){return f.items.filter(function(i){return !S.fs[f.id].res[i.id]}).length}
+function unfilled(f){var st=S.fs[f.id];return f.missing.filter(function(m){return !st.filled[m.id]})}
+function incomplete(f){var seen={};unfilled(f).forEach(function(m){seen[m.who]=1});return Object.keys(seen).length}
+function pct(f){return Math.round((f.count-incomplete(f))/f.count*100)}
+function decOpen(f){return f.id==='nec'&&S.dec.d4===null}
+function locks(f){
+ var st=S.fs[f.id],r=[];
+ if(decOpen(f))r.push({t:"Tell me whether the 1099-NECs are original or corrected",step:'decisions'});
+ if(unfilled(f).length)r.push({t:unfilled(f).length+' missing detail'+(unfilled(f).length===1?'':'s'),step:'review'});
+ if(st.conflict==='open')r.push({t:'Choose the right address between your two files',step:'review'});
+ if(open_(f))r.push({t:open_(f)+(open_(f)===1?' item needs':' items need')+' you',step:'review'});
+ return r;
+}
+function delLines(f){
+ var st=S.fs[f.id],m=st.method,L=[];
+ if(m==='eDelivery'){L.push({label:f.rec+' e-delivery',q:f.consent,r:R.edel});if(f.count-f.consent>0)L.push({label:f.rec+' mailed (no e-consent)',q:f.count-f.consent,r:R.mail})}
+ else if(m==='mail')L.push({label:f.rec+' mailed copies',q:f.count,r:R.mail});
+ else L.push({label:f.rec+' self-print',q:f.count,r:0});
+ return L.map(function(x){return{label:x.label,detail:x.q+' × '+money(x.r),amount:x.q*x.r}});
+}
+function fileLines(f){return f.files.map(function(x){return{label:x[0],detail:x[1]+' × '+money(x[2]),amount:x[1]*x[2]}})}
+function corrLines(){return[{label:'W-2c e-file · Jordan Alvarez',detail:'1 × '+money(R.efed),amount:R.efed},{label:'Corrected copy · e-delivery',detail:'1 × '+money(R.edel),amount:R.edel}]}
+function tab(f){
+ var st=S.fs[f.id],ch=[],es=[];
+ (st.dconf?ch:es).push.apply(st.dconf?ch:es,delLines(f));
+ (st.filing!=='idle'?ch:es).push.apply(st.filing!=='idle'?ch:es,fileLines(f));
+ if(f.id==='w2'){if(st.corr==='filed')ch.push.apply(ch,corrLines());else if(st.corr==='pending')es.push.apply(es,corrLines())}
+ return{ch:ch,es:es};
+}
+var sum=function(a){return a.reduce(function(t,l){return t+l.amount},0)};
+var lines=function(a,empty){return a.length?a.map(function(l){return '<div class="line"><span style="flex:1 1 auto"><span style="display:block">'+esc(l.label)+'</span><span class="cap" style="display:block">'+esc(l.detail)+'</span></span><span style="font-weight:600">'+money(l.amount)+'</span></div>'}).join(''):'<div class="sub" style="color:#747575">'+empty+'</div>'};
+function status(f){
+ var st=S.fs[f.id];
+ if(st.filing==='accepted')return['Accepted','chip-ok'];
+ if(st.filing==='submitted')return['Submitted','chip-prog'];
+ var n=locks(f).length;
+ if(n>0)return[n+(n===1?' thing needs you':' things need you'),'chip-warn'];
+ if(!st.dconf)return['Ready to deliver','chip-info'];
+ return['Ready to file','chip-info'];
+}
+function nextStep(f){
+ var st=S.fs[f.id];
+ if(st.filing==='accepted')return{t:'Filed and accepted. Nothing left to do for '+f.name+'. If anything changes, upload a revised report.',b:null};
+ if(st.filing==='submitted')return{t:'Filing is in progress. Status updates on its own.',b:null};
+ if(decOpen(f))return{t:"I can't tell if your 1099-NECs are original or corrected. Tell me and I can go on.",b:'Answer now',a:'decisions'};
+ var u=unfilled(f).length;
+ if(u)return{t:'Add '+u+' missing detail'+(u===1?'':'s')+' ('+f.missing.filter(function(m){return !st.filled[m.id]}).map(function(m){return m.field}).filter(function(v,i,a){return a.indexOf(v)===i}).join(', ')+'). '+pct(f)+'% of '+f.who+' are complete.',b:'Add the missing data',a:'review:'+f.id};
+ if(st.conflict==='open')return{t:'Your two files disagree on an address. Pick the right one.',b:'Resolve it',a:'review:'+f.id};
+ var o=open_(f);
+ if(o)return{t:o+(o===1?' item':' items')+' need a quick decision from you.',b:'Review them',a:'review:'+f.id};
+ if(!st.dconf)return{t:'Choose how your '+f.who+' receive their forms.',b:'Choose delivery',a:'deliver:'+f.id};
+ return{t:'Everything is ready. File before '+f.due+'.',b:'Review and file',a:'file:'+f.id};
+}
+function feedPush(t,d){S.feed=S.feed.concat([{text:t,detail:d}])}
+function set(o){for(var k in o)S[k]=o[k];render()}
+function setFs(id,o){var n=Object.assign({},S.fs[id],o);var all=Object.assign({},S.fs);all[id]=n;S.fs=all}
+function w2box1(){return FS.w2.totals[0].val+(S.revised==='applied'?700:0)}
+
+function header(){
+ return '<header style="background:#fff;box-shadow:0 3px 6px -1px rgba(53,98,151,.25)"><div style="max-width:1280px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;min-height:100px"><div><div class="sub" style="font-weight:600">Greenshades Online · Year-end forms</div><h1 style="font-size:32px;line-height:42px;font-weight:700;color:#353536">Tax year 2026</h1></div><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">'+(S.sources.length?'<span class="chip chip-neutral">'+S.sources.length+(S.sources.length===1?' file':' files')+' loaded</span>':'')+'<span class="chip chip-neutral">Sample company</span><span class="chip chip-info">Prototype V3 · sample data, rates and dates</span></div></div></header>';
+}
+function aiAside(){
+ var feed=S.feed.length?S.feed.slice().reverse().map(function(e){return '<div style="padding:8px 0;border-top:1px solid #E9EBED"><div style="font-weight:600;font-size:14px;line-height:18px">'+esc(e.text)+'</div><div class="cap">'+esc(e.detail)+'</div></div>'}).join(''):'<div class="sub" style="color:#747575">Nothing yet.</div>';
+ return '<div style="display:flex;flex-direction:column;gap:12px;padding-top:8px;border-top:1px solid #E9EBED"><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center"><h3 style="font-size:20px;line-height:26px;font-weight:600">Agent</h3><span class="chip chip-info">Simulated</span></div>'+
+ '<label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-change="ai"'+(S.ai?' checked':'')+' style="width:24px;height:24px;min-width:24px;margin:0;accent-color:#216DF1"><span><span style="display:block;font-weight:600">Let the agent handle low-risk corrections</span><span style="display:block" class="sub">It always asks first for identity fields (SSN, TIN, EIN, name) and for changes to forms already delivered. Everything it does shows below.</span></span></label>'+
+ '<div><label for="cap" class="sub" style="display:block;margin-bottom:4px">Agent spending cap</label><select id="cap" class="field" data-change="cap"><option value="0"'+(S.cap===0?' selected':'')+'>$0.00 (always ask)</option><option value="25"'+(S.cap===25?' selected':'')+'>$25.00</option><option value="50"'+(S.cap===50?' selected':'')+'>$50.00</option></select></div>'+
+ '<div class="sub" style="font-weight:600">Agent activity</div>'+feed+'</div>';
+}
+function tabCard(f){
+ var t=tab(f);
+ return '<aside class="card" style="flex:1 1 320px;max-width:400px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center"><h2 style="font-size:24px;line-height:31px;font-weight:700;color:#353536">'+f.name+' tab</h2><span class="chip chip-info">Sample rates</span></div><p class="sub" style="margin:0">Costs for this form type only. You confirm before anything is charged, except corrections the agent makes within your cap.</p>'+
+ '<div><div class="sub" style="font-weight:600;margin-bottom:8px">Charged</div>'+lines(t.ch,'Nothing yet.')+'<div class="tot"><span>Charged total</span><span>'+money(sum(t.ch))+'</span></div></div>'+
+ '<div><div class="sub" style="font-weight:600;margin-bottom:8px">Estimated, not yet charged</div>'+lines(t.es,'Nothing pending.')+'<div class="tot"><span>Estimated total</span><span>'+money(sum(t.es))+'</span></div></div>'+aiAside()+'</aside>';
+}
+function nextBar(f){
+ var n=nextStep(f);
+ return '<div class="next"><span style="flex:1 1 320px;color:#353536"><strong>Next:</strong> '+esc(n.t)+'</span>'+(n.b?'<button class="btn btn-primary" data-act="go" data-arg="'+n.a+'">'+n.b+'</button>':'')+'</div>';
+}
+
+function decisionsHtml(cta){
+ var rows=DEC.map(function(d){
+  var v=S.dec[d.id],unk=v===null;
+  var chip=unk?'<span class="chip chip-err">I can\u2019t tell</span>':'<span class="chip '+(d.conf==='High'?'chip-ok':'chip-warn')+'">'+d.conf+' confidence</span>';
+  var warn=(d.id==='d4'&&v==='Some are corrected')?'<div style="margin-top:8px;padding:12px;background:#FFF6C2;border:1px solid #F5D50C;border-radius:5px" class="sub"><strong>Heads up:</strong> a correction needs the original filing, and we never filed these. Importing the original is not supported yet, so the agent will flag these forms instead of guessing.</div>':'';
+  return '<div style="border-top:1px solid #E9EBED;padding:16px 0"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div style="flex:1 1 240px"><div style="font-weight:600">'+d.label+'</div><div class="sub">'+d.why+'</div></div>'+chip+'<select class="field field-sm" style="width:300px;max-width:100%" data-change="dec:'+d.id+'" aria-label="'+d.label+'">'+(unk?'<option value="" selected>Choose…</option>':'')+d.opts.map(function(o){return '<option'+(o===v?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div>'+warn+'</div>';
+ }).join('');
+ return '<div class="card"><h3 style="font-size:20px;line-height:26px;font-weight:600;margin-bottom:4px">What I decided for you</h3><p style="margin:0 0 8px;color:#353536">Change anything I got wrong. Where I am not sure, I ask instead of guessing.</p>'+rows+(cta||'')+'</div>';
+}
+
+function screenUpload(){
+ return '<main style="max-width:880px;margin:0 auto;padding:48px 24px" class="stack"><div><h2 style="font-size:32px;line-height:42px;font-weight:700;color:#353536">Start with your year-end file</h2><p style="margin:8px 0 0;color:#353536;font-size:20px;line-height:26px">Upload whatever your payroll system exports. The agent reads it, sorts it into forms, checks it, and tells you exactly what is still missing.</p></div>'+
+ '<label class="drop" id="dz" tabindex="0"><div style="font-size:24px;line-height:31px;font-weight:600;color:#216DF1">Drop a file here, or click to choose one</div><div class="sub" style="margin-top:8px">Excel, CSV or PDF. Any layout. You do not need our template.</div></label>'+
+ '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><button class="btn btn-lg btn-primary" data-act="sample">Use a sample file</button><span class="sub">payroll-register-2026.xlsx · demo data</span></div>'+
+ '<div class="card"><h3 style="font-size:20px;line-height:26px;font-weight:600;margin-bottom:8px">What the agent does with it</h3><div class="ck">'+CHECKG+'<span>Splits it into forms and sets each one up on its own deadline</span></div><div class="ck">'+CHECKG+'<span>Matches your columns to form boxes, whatever you call them</span></div><div class="ck">'+CHECKG+'<span>Shows what the file is missing, and lets you add more files, fill gaps by hand, or download a template already filled with what it knows</span></div><div class="ck">'+CHECKG+'<span>Runs the same compliance checks no matter where the file came from: a payroll export, an accounting package, or one you prepared yourself</span></div></div>'+
+ '<div class="card"><h3 style="font-size:20px;line-height:26px;font-weight:600;margin-bottom:8px">Data sources</h3><div class="row" style="border-top:none;padding:8px 0"><div style="flex:1 1 240px"><div style="font-weight:600">File upload</div><div class="sub">Works with any export. Add more files any time.</div></div><span class="chip chip-ok">Available</span></div><div class="row" style="padding:8px 0"><div style="flex:1 1 240px"><div style="font-weight:600">Payroll or accounting sync</div><div class="sub">Optional. Uploads keep working with or without it, and can fill gaps a sync misses.</div></div><button class="btn btn-secondary" data-act="connectLater">Connect later</button></div></div></main>';
+}
+function screenParse(){
+ var rows=PARSE.map(function(t,i){
+  var done=S.parse>i,cur=S.parse===i;
+  return '<div class="ck">'+(done?CHECKG:(cur?'<span class="spin" aria-hidden="true"></span>':'<span style="width:20px;height:20px;border:2px solid #E9EBED;border-radius:50%;display:inline-block"></span>'))+'<span style="'+(done||cur?'':'color:#747575')+'">'+t+'</span></div>'}).join('');
+ return '<main style="max-width:880px;margin:0 auto;padding:48px 24px" class="stack"><div><h2 style="font-size:32px;line-height:42px;font-weight:700;color:#353536">Reading '+esc(S.file)+'</h2><p style="margin:8px 0 0;color:#353536">This takes about a minute. You can leave this page. We will email you when it is done.</p></div><div class="card">'+rows+'</div></main>';
+}
+function screenFound(){
+ var blockerDone=S.blocker==='done';
+ var cards=ORDER.map(function(id){var f=FS[id];var n=f.missing.length+f.items.length;return '<div class="row" style="padding:16px 0"><div style="flex:1 1 240px"><div style="font-weight:600">'+f.long+'</div><div class="sub">'+f.count+' forms · due '+f.due+'</div></div><span class="chip '+(n?'chip-warn':'chip-ok')+'">'+(n?n+' to fix later':'Nothing needs you')+'</span><span class="chip chip-neutral">'+pct(f)+'% complete</span></div>'}).join('');
+ var blocker='<div class="card" style="border-left:8px solid '+(blockerDone?'#0A8944':'#B10625')+'"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px"><h3 style="font-size:20px;line-height:26px;font-weight:600">Before I create your forms</h3><span class="chip '+(blockerDone?'chip-ok':'chip-err')+'">'+(blockerDone?'Cleared':'1 blocker')+'</span></div><p style="margin:0 0 12px;color:#353536">Blockers are the few things that stop me from creating a form at all. Everything else waits inside each form, so your first deadline is never held up.</p>'+
+  (blockerDone?'<div class="ck">'+CHECKG+'<span>The 1095-C sheet now uses EIN ending 6789.</span></div>':'<div style="padding:16px;background:#FBE9EC;border-radius:5px"><div style="font-weight:600">The 1095-C sheet has no employer EIN</div><div class="sub" style="margin:4px 0 12px">I cannot tell which company it belongs to. I found EIN ending 6789 on your W-2 sheet.</div><div style="display:flex;flex-wrap:wrap;gap:12px"><button class="btn btn-primary" data-act="blocker">Use EIN ending 6789</button><button class="btn btn-secondary" data-act="blockerOther">It is a different company</button></div></div>')+
+  '</div>';
+ return '<main style="max-width:880px;margin:0 auto;padding:48px 24px" class="stack"><div><h2 style="font-size:32px;line-height:42px;font-weight:700;color:#353536">Here is what I found</h2><p style="margin:8px 0 0;color:#353536;font-size:20px;line-height:26px">3 kinds of forms, 34 forms in all. You do not have to do them together. I sorted them by due date.</p></div>'+
+ blocker+'<div class="card"><h3 style="font-size:20px;line-height:26px;font-weight:600;margin-bottom:4px">Fix later, inside each form</h3>'+cards+'<div class="sub" style="margin-top:8px">Percent complete counts people whose details are all present. Missing details are listed on each form, with ways to fill them.</div></div>'+
+ decisionsHtml('')+
+ '<div><button class="btn btn-lg btn-primary" data-act="toBoard"'+(blockerDone?'':' disabled')+'>Show my forms, soonest due first</button>'+(blockerDone?'':'<span class="sub" style="margin-left:16px">Clear the blocker first.</span>')+'</div></main>';
+}
+function screenDecisions(){
+ return '<main style="max-width:880px;margin:0 auto;padding:24px" class="stack"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><button class="btn btn-ghost" data-act="toBoard">← All forms</button><h2 style="font-size:32px;line-height:42px;font-weight:700;color:#353536">Agent decisions</h2></div>'+decisionsHtml('')+'</main>';
+}
+function screenBoard(){
+ var cards=ORDER.map(function(id,idx){
+  var f=FS[id],st=status(f),s=S.fs[id],t=tab(f),n=nextStep(f);
+  var due=f.days<=61?'chip-prog':'chip-neutral';
+  return '<div class="card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><div style="flex:1 1 260px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px"><h3 style="font-size:24px;line-height:31px;font-weight:700;color:#353536">'+f.name+'</h3><span class="chip '+due+'">Due '+f.due+' · '+f.days+' days</span><span class="chip '+st[1]+'">'+st[0]+'</span></div><div class="sub">'+f.count+' '+f.who+'</div><div style="display:flex;gap:12px;align-items:center;margin:12px 0 4px"><div class="bar" style="flex:1 1 auto;max-width:240px"><div style="width:'+pct(f)+'%"></div></div><span class="sub">'+pct(f)+'% complete</span></div><div style="color:#353536;margin-top:8px"><strong>Next:</strong> '+esc(n.t)+'</div></div><div style="flex:0 1 200px;text-align:right"><div class="cap">Spent on this form</div><div style="font-weight:600;margin-bottom:12px">'+money(sum(t.ch))+'</div><button class="btn '+(idx===0&&s.filing!=='accepted'?'btn-primary':'btn-secondary')+'" data-act="open" data-arg="'+id+'">'+(s.filing==='accepted'?'View '+f.name:'Work on '+f.name)+'</button></div></div>';
+ }).join('');
+ var totC=0,totE=0;ORDER.forEach(function(id){var t=tab(FS[id]);totC+=sum(t.ch);totE+=sum(t.es)});
+ var revised='';
+ if(S.revised==='diff'){
+  revised='<div class="card" style="border-left:8px solid #3A0CA3"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px"><h3 style="font-size:20px;line-height:26px;font-weight:600">Revised report: payroll-register-2026-rev2.xlsx</h3><span class="chip chip-info">Agent · simulated</span></div><p style="margin:0 0 8px;color:#353536">I compared it with what is loaded. 1 person changed, so I updated only the difference.</p><div class="line"><span>Jordan Alvarez · W-2 Box 1</span><span style="font-weight:600">$62,410.00 → $63,110.00 (+$700.00)</span></div><div class="line"><span>W-2 Box 1 total</span><span style="font-weight:600">'+money(FS.w2.totals[0].val)+' → '+money(FS.w2.totals[0].val+700)+'</span></div><div class="sub" style="margin:8px 0 12px">'+(S.fs.w2.filing==='accepted'?'Your W-2s are already filed, so this becomes a W-2c in the same format as the original.':'Your W-2s are not filed yet, so no correction is needed. The forms just update.')+'</div><button class="btn btn-primary" data-act="applyRevised">'+(S.fs.w2.filing==='accepted'?'Review the W-2c':'Apply to W-2')+'</button></div>';
+ }
+ var ranger='<div class="card"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px"><h3 style="font-size:20px;line-height:26px;font-weight:600">Compliance notes</h3><span class="chip chip-neutral">Concept · not built</span></div><p style="margin:0 0 8px;color:#353536">A compliance agent that explains tax impacts as changes happen, so nothing surprises you at filing time.</p><div class="line"><span style="flex:1 1 auto"><span style="display:block;font-weight:600">October: voided check for Jordan Alvarez</span><span class="sub">Reduced Box 1 by $1,240.00. Your file already reflects it.</span></span></div><div class="line"><span style="flex:1 1 auto"><span style="display:block;font-weight:600">June: benefit plan change for Priya Nair</span><span class="sub">Moved her coverage code, which is why Box 12 code DD looks blank on her W-2.</span></span></div></div>';
+ var srcs=S.sources.map(function(x){return '<div class="line"><span style="flex:1 1 auto"><span style="display:block;font-size:14px;line-height:18px;font-weight:600">'+esc(x.name)+'</span><span class="cap">'+esc(x.note)+'</span></span></div>'}).join('');
+ var agent='<aside class="card" style="flex:1 1 320px;max-width:400px;display:flex;flex-direction:column;gap:16px"><h2 style="font-size:24px;line-height:31px;font-weight:700;color:#353536">All forms</h2><div class="line" style="border-top:none"><span>Charged so far</span><span style="font-weight:600">'+money(totC)+'</span></div><div class="line"><span>Estimated for the rest</span><span style="font-weight:600">'+money(totE)+'</span></div>'+
+  '<div style="padding-top:8px;border-top:1px solid #E9EBED"><h3 style="font-size:20px;line-height:26px;font-weight:600;margin-bottom:8px">Data sources</h3>'+srcs+'<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><button class="btn btn-secondary" data-act="revise">Demo: upload a revised report</button><button class="link" style="font-size:14px;text-align:left" data-act="decisions">Review agent decisions</button></div></div>'+aiAside()+'<div style="padding-top:8px;border-top:1px solid #E9EBED"><button class="link" style="font-size:14px" data-act="restart">Start over with a different file</button></div></aside>';
+ return '<main style="max-width:1280px;margin:0 auto;padding:24px"><div style="margin-bottom:24px"><h2 style="font-size:32px;line-height:42px;font-weight:700;color:#353536">Your forms, soonest due first</h2><p style="margin:8px 0 0;color:#353536">Work on one form type at a time. Each has its own deadline, its own data, its own checks and its own cost.</p></div><div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start"><div class="stack" style="flex:999 1 560px;min-width:0">'+revised+cards+ranger+'</div>'+agent+'</div></main>';
+}
+function csvFor(f){
+ var emp=['Jordan Alvarez','Priya Nair','Dana Brooks','Eli Chen','Sam Ortiz','Maya Patel','Marcus Reed','Ana Lopez','Tom Becker','Nina Shah','Luis Ortega','Kate Murphy','Omar Haddad','Grace Kim'];
+ var ven=['Northwind Supply','Lee Consulting','Harbor Tools','Delta Print','Birch Design','Oak Legal','Summit IT','Rowan Cleaning','Pike Courier'];
+ var names=f.id==='nec'?ven:(f.id==='c95'?['Casey Wu','Ravi Shah'].concat(emp.slice(6)).slice(0,11):emp);
+ var cols=f.id==='nec'?['Vendor','TIN','Mailing address','Box 1 nonemployee compensation']:(f.id==='c95'?['Employee','Coverage offer code','Months offered']:['Employee','SSN','Mailing address','Box 1 wages','Box 2 federal withheld']);
+ var miss={};f.missing.forEach(function(m){miss[m.who+'|'+m.field]=1});
+ var rows=names.map(function(n,i){
+  if(f.id==='nec')return [n,miss[n+'|TIN']?'':'XX-XXX'+(1000+i),miss[n+'|Mailing address']?'':(100+i)+' Main St, Macon GA',String(12000+i*1850)];
+  if(f.id==='c95')return [n,miss[n+'|Coverage offer code']?'':'1A','12'];
+  return [n,miss[n+'|SSN']?'':'XXX-XX-'+(1000+i),miss[n+'|Mailing address']?'':(100+i)+' Oak Ln, Macon GA',String(52000+i*1700),String(5200+i*210)];
+ });
+ return [cols].concat(rows).map(function(r){return r.map(function(c){return '"'+c+'"'}).join(',')}).join('\n');
+}
+function screenFormset(){
+ var f=FS[S.active],st=S.fs[f.id],o=open_(f),stat=status(f),lk=locks(f);
+ var steps=[['review','1','Review',lk.length===0,lk.length===0?'Complete':lk.length+(lk.length===1?' to settle':' to settle')],['deliver','2','Deliver',st.dconf,st.dconf?'Plan confirmed':'Choose how'],['file','3','File',st.filing==='accepted',st.filing==='accepted'?'Accepted':(st.filing==='submitted'?'Submitted':'Not filed')]];
+ var stepper=steps.map(function(x){var cur=S.step===x[0];return '<button class="step '+(cur?'step-cur':'')+'" data-act="step" data-arg="'+x[0]+'"><span class="dot '+(x[3]?'dot-done':cur?'dot-active':'')+'">'+(x[3]?CHECK:x[1])+'</span><span style="display:flex;flex-direction:column"><span style="font-size:18px;line-height:26px;font-weight:600">'+x[2]+'</span><span class="sub">'+x[4]+'</span></span></button>'}).join('');
+ var body='';
+ if(S.step==='review'){
+  var un=unfilled(f);
+  var prevRows=un.length?un.map(function(m){return '<div class="line"><span style="flex:1 1 auto"><span style="display:block;font-weight:600">'+m.who+'</span><span class="cap">Missing: '+m.field+'</span></span>'+(st.grid?'<input class="field field-sm" style="width:200px" placeholder="Enter '+m.field+'" data-change="cell:'+m.id+'" aria-label="'+m.who+' '+m.field+'">':'<span class="chip chip-warn">Missing</span>')+'</div>'}).join(''):'<div class="ck">'+CHECKG+'<span>Nothing is missing. All '+f.count+' '+f.who+' are complete.</span></div>';
+  var conflict='';
+  if(st.conflict==='open'){
+   conflict='<div style="margin-top:16px;padding:16px;background:#FFF6C2;border:1px solid #F5D50C;border-radius:5px"><div style="font-weight:600">Your two files disagree: Priya Nair\u2019s mailing address</div><div style="margin:12px 0;display:flex;flex-direction:column;gap:8px"><label class="opt"><input type="radio" name="addr" data-act="addr" data-arg="reg"><span><strong>410 Harbor Rd, Macon GA 31201</strong><br><span class="sub">from payroll-register-2026.xlsx</span></span></label><label class="opt"><input type="radio" name="addr" data-act="addr" data-arg="new"><span><strong>410 Harbor Road Apt 2, Macon GA 31201</strong><br><span class="sub">from employee-details.csv</span></span></label></div><div class="sub">The newer file is usually right, but I will not choose between your own records for you.</div></div>';
+  }else if(st.conflict==='done'){conflict='<div class="ck" style="margin-top:8px">'+CHECKG+'<span>Address conflict resolved. Kept '+(st.pickAddr==='new'?'the newer file':'the payroll register')+'.</span></div>'}
+  var paths='<div style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><div style="font-weight:600">Fill the gaps your way</div><div style="display:flex;flex-wrap:wrap;gap:12px"><button class="btn btn-secondary" data-act="pickFile" data-arg="'+f.id+'">Add another file</button><button class="btn btn-secondary" data-act="grid">'+(st.grid?'Hide the grid':'Fill in by hand')+'</button><button class="btn btn-secondary" data-act="template">Download a template, prefilled</button><button class="btn btn-secondary" data-act="pickTpl" data-arg="'+f.id+'">Upload the completed template</button></div><div class="sub">No file handy? <button class="link" style="font-size:14px" data-act="sampleAdd">Use a sample: '+f.addFile+'</button>. '+esc(f.addNote)+(st.tpl?' <span class="chip chip-ok">Template downloaded</span>':'')+'</div></div>';
+  var tot='';
+  if(f.totals.length){
+   tot=f.totals.map(function(t,i){
+    var key=f.id+i,val=(f.id==='w2'&&i===0)?w2box1():t.val;
+    var raw=(S.tin[key]||'').replace(/[$,\s]/g,''),cmp='';
+    if(raw!==''&&!isNaN(parseFloat(raw))){var d=parseFloat(raw)-val;cmp=Math.abs(d)<0.005?'<span class="chip chip-ok">Matches your report</span>':'<span class="chip chip-err">Off by '+money(Math.abs(d))+'</span>'}
+    var chg=(f.id==='w2'&&i===0&&S.revised==='applied')?'<span class="chip chip-info">Updated from revised report +$700.00</span>':'<span class="chip chip-neutral">From your file</span>';
+    return '<div class="row" style="padding:16px 0"><div style="flex:1 1 240px"><div class="sub">'+t.label+'</div><div style="font-size:24px;line-height:31px;font-weight:700;color:#353536">'+money(val)+'</div></div><div style="flex:0 1 200px"><label class="cap" style="display:block" for="tin'+key+'">Your report says</label><input id="tin'+key+'" class="field field-sm" value="'+esc(S.tin[key]||'')+'" placeholder="$0.00" data-change="tin:'+key+'"></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+chg+cmp+'</div></div>'}).join('');
+  }else tot='<div class="ck">'+CHECKG+'<span>This form has no dollar totals. I check that every full-time employee shows an offer of coverage: '+(f.count-unfilled(f).length)+' of '+f.count+' so far.</span></div>';
+  var did=f.did.map(function(t){return '<div class="ck">'+CHECKG+'<span>'+t+'</span></div>'}).join('');
+  var items=f.items.map(function(it){
+   var res=!!st.res[it.id],op=S.open===it.id;
+   return '<div style="border-top:1px solid #E9EBED;padding:16px 0"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><button class="link" data-act="toggle" data-arg="'+it.id+'" aria-expanded="'+op+'" style="flex:1 1 280px;text-align:left;text-decoration:none;color:#000"><span style="display:block;font-weight:600">'+it.who+'</span><span style="display:block;font-weight:400" class="sub">'+it.issue+'</span></button><span class="chip '+(res?'chip-ok':'chip-warn')+'">'+(res?(it.kind==='fix'?'Fixed':'Marked as expected'):'Needs you')+'</span></div>'+
+   (op?'<div style="margin-top:16px;padding:16px;background:#F9F9F9;border-radius:5px;display:flex;flex-direction:column;gap:16px"><div style="padding:12px;background:#ECE7F8;border-radius:5px;color:#353536"><span class="chip chip-info" style="margin-right:8px">Agent · simulated</span>'+it.hint+'</div><div><div style="font-weight:600">Why it matters</div><div style="color:#353536">'+it.why+'</div></div><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><span class="chip '+it.whereCls+'">'+it.where+'</span><span class="sub" style="flex:1 1 240px">'+it.how+'</span></div>'+(res?'':'<div><button class="btn btn-secondary" data-act="fix" data-arg="'+it.id+'">'+it.action+'</button></div>')+'</div>':'')+'</div>';
+  }).join('');
+  body=nextBar(f)+
+  '<div class="card"><div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="font-size:20px;line-height:26px;font-weight:600">Is your data complete?</h3><span class="chip '+(un.length?'chip-warn':'chip-ok')+'">'+pct(f)+'% of '+f.who+' complete</span></div><div class="bar" style="margin-bottom:16px"><div style="width:'+pct(f)+'%"></div></div><div style="font-weight:600;margin-bottom:4px">What is missing</div>'+prevRows+conflict+(un.length||st.conflict==='open'?paths:'<div style="margin-top:16px"><button class="btn btn-secondary" data-act="pickFile" data-arg="'+f.id+'">Add another file</button></div>')+'</div>'+
+  '<div class="card"><h3 style="font-size:20px;line-height:26px;font-weight:600;margin-bottom:4px">Totals to check</h3><p style="margin:0 0 8px;color:#353536">The amounts that go to the IRS. Compare each with your payroll report.</p>'+tot+'</div>'+
+  '<div class="card"><h3 style="font-size:20px;line-height:26px;font-weight:600;margin-bottom:8px">What I already did</h3>'+did+'<div style="margin-top:8px"><button class="link" style="font-size:14px" data-act="decisions">Review agent decisions</button></div></div>'+
+  '<div class="card"><div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center"><h3 style="font-size:20px;line-height:26px;font-weight:600">Needs you</h3>'+(f.items.length?'<span class="chip '+(o?'chip-warn':'chip-ok')+'">'+(o?o+' left':'All done')+'</span>':'<span class="chip chip-ok">Nothing</span>')+'</div>'+(f.items.length?'<p style="margin:4px 0 8px;color:#353536">Only what the agent could not settle on its own.</p>'+items:'<p style="margin:8px 0 0;color:#353536">The agent found nothing it needs from you for '+f.name+'.</p>')+'</div>'+
+  '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><button class="btn btn-lg btn-primary" data-act="step" data-arg="deliver">Continue to deliver</button><span style="color:#353536">You can continue with items open, but filing stays locked until they are settled.</span></div>';
+ }
+ if(S.step==='deliver'){
+  var opts=[['eDelivery',f.rec==='Vendor'?'Vendor portal (Green Employee)':'Electronic (Green Employee)',f.rec==='Vendor'?'Vendors get a secure login to view and download their form.':'Employees view and download the moment forms are ready.',money(R.edel)+' / form'],['mail','Mailed by Greenshades','We print, stuff and mail every copy. Delivery tracking is included.',money(R.mail)+' / form'],['print','Print it yourself','Download one PDF batch. Pressure-seal stock and envelopes come from Nelco, ordered separately.','No charge']].map(function(x){var on=st.method===x[0];return '<label class="opt '+(on?'opt-on':'')+'"><input type="radio" name="m" '+(on?'checked':'')+' data-act="method" data-arg="'+x[0]+'"><span style="flex:1 1 auto"><span style="display:block;font-weight:600">'+x[1]+'</span><span style="display:block" class="sub">'+x[2]+'</span></span><span style="font-weight:600;white-space:nowrap">'+x[3]+'</span></label>'}).join('');
+  body=nextBar(f)+'<div class="card"><div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-bottom:16px"><h3 style="font-size:20px;line-height:26px;font-weight:600">'+f.rec+'s · '+f.count+' '+f.name+'s</h3><span class="chip chip-neutral">'+f.consent+' of '+f.count+' consented to e-delivery</span></div><div role="radiogroup" aria-label="Delivery" style="display:flex;flex-direction:column;gap:16px">'+opts+'</div>'+(st.method==='eDelivery'&&f.count>f.consent?'<p class="sub" style="margin:16px 0 0">The IRS requires consent before electronic delivery. The '+(f.count-f.consent)+' without consent get a mailed copy automatically, at the mail rate.</p>':'')+'</div>'+
+  (st.dconf?'<div class="card" style="border-left:8px solid #0A8944"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between"><div><div style="font-weight:600">Delivery plan confirmed</div><div style="color:#353536">The charges are on this form type\u2019s tab.</div></div><button class="btn btn-ghost" data-act="changePlan">Change plan</button></div></div><div><button class="btn btn-lg btn-primary" data-act="step" data-arg="file">Continue to file</button></div>':'<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><button class="btn btn-lg btn-primary" data-act="modal" data-arg="delivery">Review and confirm plan</button><span style="color:#353536">Nothing is charged until you confirm.</span></div>');
+ }
+ if(S.step==='file'){
+  var fl=fileLines(f);
+  var fr=fl.map(function(l){return '<div class="line"><span style="flex:1 1 auto"><span style="display:block">'+l.label+'</span><span class="cap" style="display:block">'+l.detail+'</span></span><span style="font-weight:600">'+money(l.amount)+'</span></div>'}).join('');
+  var action=st.filing==='idle'?(lk.length>0?'<button class="btn btn-secondary" disabled>Settle open items first</button>':'<button class="btn btn-lg btn-primary" data-act="modal" data-arg="file">Review and file</button>'):'';
+  var lockBox=(lk.length>0&&st.filing==='idle')?'<div style="margin-top:16px;padding:16px;background:#FFF6C2;border:1px solid #F5D50C;border-radius:5px;color:#353536"><strong>Filing opens when these are settled:</strong>'+lk.map(function(l){return '<div style="margin-top:4px">• '+esc(l.t)+' <button class="link" style="font-size:14px" data-act="go" data-arg="'+(l.step==='decisions'?'decisions':'review:'+f.id)+'">Go</button></div>'}).join('')+'</div>':'';
+  body=nextBar(f)+'<div class="card"><div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="font-size:20px;line-height:26px;font-weight:600">File '+f.name+'</h3><span class="chip '+(st.filing==='idle'?'chip-neutral':st.filing==='submitted'?'chip-prog':'chip-ok')+'">'+(st.filing==='idle'?'Not filed':st.filing==='submitted'?'Submitted':'Accepted')+'</span></div><p style="margin:0 0 8px;color:#353536">Due '+f.due+'. Status updates on its own. You never mark anything accepted yourself.</p>'+fr+lockBox+'</div>'+(action?'<div>'+action+'</div>':'');
+  if(f.id==='w2'&&st.filing==='accepted'){
+   var c=st.corr;
+   body+='<div class="card"><h3 style="font-size:20px;line-height:26px;font-weight:600;margin-bottom:4px">Need to change something?</h3><p style="margin:0 0 16px;color:#353536">Upload a revised report. The agent compares it with what you filed, updates the totals from the differences, and prepares the W-2c in the same format as the original.</p>'+
+   (c==='none'&&S.revised==='none'?'<button class="btn btn-secondary" data-act="revise">Demo: upload a revised report</button>':'')+
+   (c==='none'&&S.revised==='diff'?'<span class="sub">A revised report is waiting on the dashboard.</span>':'')+
+   (c==='working'?'<div class="ck"><span class="spin" aria-hidden="true"></span><span>Comparing with your filed W-2s…</span></div>':'')+
+   (c==='pending'?'<div style="padding:16px;background:#F9F9F9;border-radius:5px;display:flex;flex-direction:column;gap:12px"><div style="font-weight:600">1 change found: Jordan Alvarez, Box 1 wages $62,410.00 → $63,110.00</div><div class="sub">'+(S.ai?'This would take you past your agent spending cap, so it needs your approval.':'The agent is set to always ask first.')+'</div><div><button class="btn btn-primary" data-act="modal" data-arg="corr">Review and approve W-2c</button></div></div>':'')+
+   (c==='filed'?'<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span class="chip chip-ok">W-2c filed</span><span class="sub">Box 1 for Jordan Alvarez updated from $62,410.00 to $63,110.00. The original is kept alongside.</span></div>':'')+'</div>';
+  }
+ }
+ return '<main style="max-width:1280px;margin:0 auto;padding:24px"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:16px"><button class="btn btn-ghost" data-act="toBoard">← All forms</button><h2 style="font-size:32px;line-height:42px;font-weight:700;color:#353536">'+f.name+'</h2><span class="chip '+(f.days<=61?'chip-prog':'chip-neutral')+'">Due '+f.due+' · '+f.days+' days</span><span class="chip '+stat[1]+'">'+stat[0]+'</span></div><nav aria-label="Steps" style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:24px">'+stepper+'</nav><div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start"><div class="stack" style="flex:999 1 560px;min-width:0">'+body+'</div>'+tabCard(f)+'</div></main>';
+}
+function modalHtml(){
+ if(!S.modal)return '';
+ var f=FS[S.active],mt,mn,ml;
+ if(S.modal==='delivery'){mt='Confirm the '+f.name+' delivery plan';mn='Charges apply when you confirm. Recipients without e-consent get a mailed copy.';ml=delLines(f)}
+ else if(S.modal==='corr'){mt='Approve the W-2c';mn='The correction is filed the same way as the original, as the IRS requires.';ml=corrLines()}
+ else{mt='Review and file '+f.name;mn='After you confirm, Greenshades files these electronically and keeps the status current here.';ml=fileLines(f)}
+ var tot=sum(ml);
+ return '<div style="position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50"><div role="dialog" aria-modal="true" aria-labelledby="mt" style="background:#fff;border-radius:5px;box-shadow:0 2px 8px 4px rgba(0,0,0,.4);width:600px;max-width:100%;max-height:90vh;overflow:auto;padding:32px;position:relative"><button aria-label="Close" data-act="closeModal" style="position:absolute;top:16px;right:16px;background:none;border:none;font-size:24px;line-height:24px;padding:6px 10px;border-radius:16px">×</button><div style="text-align:center;display:flex;flex-direction:column;gap:12px"><h2 id="mt" style="font-size:24px;line-height:31px;font-weight:700;color:#353536">'+esc(mt)+'</h2><p style="margin:0;color:#353536">'+esc(mn)+'</p></div><div style="margin-top:24px">'+lines(ml,'')+'<div style="display:flex;justify-content:space-between;padding:16px 0;border-top:1px solid #353536;font-size:20px;line-height:26px;font-weight:700"><span>Total</span><span>'+money(tot)+'</span></div></div><div style="width:288px;max-width:100%;margin:0 0 24px"><label for="pay" class="sub" style="display:block;margin-bottom:4px">Pay with</label><select id="pay" class="field" data-change="pay"><option value="card"'+(S.pay==='card'?' selected':'')+'>Credit card on file</option><option value="bank"'+(S.pay==='bank'?' selected':'')+'>Bank account on file</option><option value="invoice"'+(S.pay==='invoice'?' selected':'')+'>Invoice me</option></select></div><div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:center"><button class="btn btn-secondary" style="min-width:140px" data-act="closeModal">Cancel</button><button class="btn btn-primary" style="min-width:220px" data-act="confirm">'+(tot>0?'Confirm and charge '+money(tot):'Confirm')+'</button></div></div></div>';
+}
+function render(){
+ var b={upload:screenUpload,parsing:screenParse,found:screenFound,board:screenBoard,formset:screenFormset,decisions:screenDecisions}[S.screen]();
+ document.getElementById('app').innerHTML=header()+b+modalHtml();
+ wireDrop();
+}
+function wireDrop(){
+ var dz=document.getElementById('dz');if(!dz)return;
+ var pick=function(){pickCtx={type:'initial'};document.getElementById('picker').click()};
+ dz.addEventListener('click',function(e){e.preventDefault();pick()});
+ dz.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
+ dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('over')});
+ dz.addEventListener('dragleave',function(){dz.classList.remove('over')});
+ dz.addEventListener('drop',function(e){e.preventDefault();var f=e.dataTransfer.files[0];if(f)startParse(f.name)});
+}
+function startParse(name){
+ S.file=name;S.screen='parsing';S.parse=0;S.feed=[];S.sources=[];render();
+ var tick=function(){
+  if(S.screen!=='parsing')return;
+  S.parse++;render();
+  if(S.parse>=PARSE.length){
+   setTimeout(function(){
+    S.screen='found';
+    S.sources=[{name:name,note:'412 rows, 3 sheets · base file'}];
+    S.feed=[{text:'Read '+name,detail:'412 rows, 3 sheets. Split into 14 W-2s, 9 1099-NECs and 11 1095-Cs.'},{text:'Matched 27 of 27 columns to form boxes',detail:'No template needed. Unfamiliar column names were matched by content.'},{text:'Found what the file is missing',detail:'9 details across 3 forms: SSNs, addresses, a TIN and coverage codes. Listed on each form.'},{text:'Sorted issues into blockers and fix-later',detail:'1 blocker stops form creation. 7 other things wait inside their form so nothing holds up your first deadline.'}];
+    render();
+   },700);return;
+  }
+  setTimeout(tick,900);
+ };
+ setTimeout(tick,900);
+}
+function addFile(id,name){
+ var f=FS[id],st=S.fs[id];
+ var fill={};Object.keys(st.filled).forEach(function(k){fill[k]=1});
+ var n=0;f.missing.forEach(function(m){if(!fill[m.id]){fill[m.id]=1;n++}});
+ setFs(id,{filled:fill,conflict:(id==='w2'&&st.conflict==='none'&&name===FS.w2.addFile)?'open':st.conflict});
+ S.sources=S.sources.concat([{name:name,note:n+' missing detail'+(n===1?'':'s')+' filled for '+f.name}]);
+ feedPush('Read '+name,'Combined with your earlier file. Filled '+n+' missing detail'+(n===1?'':'s')+' for '+f.name+'.'+((id==='w2'&&name===FS.w2.addFile)?' Found 1 conflict between files.':''));
+ S.step='review';render();
+}
+document.getElementById('picker').addEventListener('change',function(e){
+ var f=e.target.files[0];e.target.value='';if(!f)return;
+ if(pickCtx.type==='initial')startParse(f.name);
+ else if(pickCtx.type==='add')addFile(pickCtx.id,f.name);
+ else if(pickCtx.type==='tpl'){addFile(pickCtx.id,f.name)}
+});
+
+function applyRevised(){
+ var st=S.fs.w2;
+ if(st.filing!=='accepted'){
+  S.revised='applied';feedPush('Applied revised report to W-2','Jordan Alvarez Box 1 +$700.00. Forms were not filed yet, so no correction was needed.');render();return;
+ }
+ S.revised='applied';
+ var ok=S.ai&&S.cap>=R.efed+R.edel;
+ feedPush('Read payroll-register-2026-rev2.xlsx','Compared with the W-2s you filed. 1 change found: Jordan Alvarez, Box 1 wages. Totals updated from the difference.');
+ if(ok){setFs('w2',{corr:'working'});render();setTimeout(function(){setFs('w2',{corr:'filed'});feedPush('Filed the W-2c for Jordan Alvarez','An amount change, so low risk. Charged '+money(R.efed+R.edel)+' within your agent cap.');render()},1400)}
+ else{setFs('w2',{corr:'pending'});S.active='w2';S.step='file';S.screen='formset';render()}
+}
+var acts={
+ sample:function(){startParse('payroll-register-2026.xlsx')},
+ connectLater:function(){feedPush('Connection skipped','You can connect a payroll system later. Uploads keep working either way, and can fill gaps a sync misses.');set({})},
+ blocker:function(){S.blocker='done';feedPush('You cleared the blocker','1095-C sheet now uses EIN ending 6789.');render()},
+ blockerOther:function(){feedPush('Noted','Multi-company files are not supported in this prototype. The agent would split the file by company.');render()},
+ toBoard:function(){set({screen:'board',modal:null})},
+ decisions:function(){set({screen:'decisions'})},
+ open:function(a){set({screen:'formset',active:a,step:'review',open:(FS[a].items[0]||{}).id||''})},
+ go:function(a){
+  if(a==='decisions'){set({screen:'decisions'});return}
+  var p=a.split(':');set({screen:'formset',active:p[1],step:p[0]==='file'?'file':(p[0]==='deliver'?'deliver':'review'),open:(FS[p[1]].items[0]||{}).id||''});
+ },
+ step:function(a){set({step:a})},
+ toggle:function(a){set({open:S.open===a?'':a})},
+ fix:function(a){var st=S.fs[S.active];var r=Object.assign({},st.res);r[a]=true;setFs(S.active,{res:r});feedPush('You settled an item on '+FS[S.active].name,'It no longer blocks filing.');render()},
+ pickFile:function(a){pickCtx={type:'add',id:a};document.getElementById('picker').click()},
+ pickTpl:function(a){pickCtx={type:'tpl',id:a};document.getElementById('picker').click()},
+ sampleAdd:function(){addFile(S.active,FS[S.active].addFile)},
+ grid:function(){setFs(S.active,{grid:!S.fs[S.active].grid});render()},
+ template:function(){
+  var f=FS[S.active];
+  try{var blob=new Blob([csvFor(f)],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-template-prefilled.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}
+  setFs(S.active,{tpl:true});feedPush('Prepared a template for '+f.name,'Prefilled with everything I know. The '+f.missing.length+' missing cells are blank and ready to complete.');render();
+ },
+ addr:function(a){setFs('w2',{conflict:'done',pickAddr:a});feedPush('You resolved the address conflict','Kept '+(a==='new'?'the newer file':'the payroll register')+' for Priya Nair.');render()},
+ method:function(a){setFs(S.active,{method:a,dconf:false});render()},
+ changePlan:function(){setFs(S.active,{dconf:false});render()},
+ modal:function(a){set({modal:a})},
+ closeModal:function(){set({modal:null})},
+ revise:function(){S.revised='diff';S.screen='board';feedPush('Found a revised report','payroll-register-2026-rev2.xlsx differs from what is loaded in 1 place.');render()},
+ applyRevised:function(){applyRevised()},
+ restart:function(){S.file='';S.feed=[];S.sources=[];S.blocker='open';S.revised='none';S.tin={};S.dec={};DEC.forEach(function(d){S.dec[d.id]=d.pick});S.fs={w2:mkFs(),nec:mkFs(),c95:mkFs()};set({screen:'upload',modal:null})},
+ confirm:function(){
+  var m=S.modal,id=S.active;
+  if(m==='delivery'){setFs(id,{dconf:true});set({modal:null})}
+  else if(m==='corr'){setFs('w2',{corr:'filed'});feedPush('You approved the W-2c','Filed in the same format as the original.');set({modal:null})}
+  else{setFs(id,{filing:'submitted'});set({modal:null});setTimeout(function(){setFs(id,{filing:'accepted'});feedPush(FS[id].name+' accepted','Filing status came back on its own. Nothing for you to mark.');render()},2200)}
+ }
+};
+var app=document.getElementById('app');
+app.addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t||t.tagName==='INPUT')return;acts[t.dataset.act](t.dataset.arg)});
+app.addEventListener('change',function(e){
+ var t=e.target,ch=t.dataset.change||'';
+ if(t.dataset.act==='method'){acts.method(t.dataset.arg);return}
+ if(t.dataset.act==='addr'){acts.addr(t.dataset.arg);return}
+ if(ch==='pay')set({pay:t.value});
+ else if(ch==='cap')set({cap:Number(t.value)});
+ else if(ch==='ai')set({ai:t.checked});
+ else if(ch.indexOf('dec:')===0){var id=ch.slice(4);var d=Object.assign({},S.dec);d[id]=t.value||null;S.dec=d;if(t.value)feedPush('You changed a decision',DEC.filter(function(x){return x.id===id})[0].label+': '+t.value);render()}
+ else if(ch.indexOf('tin:')===0){var k=ch.slice(4);var n=Object.assign({},S.tin);n[k]=t.value;S.tin=n;render()}
+ else if(ch.indexOf('cell:')===0){if(t.value.trim()){var cid=ch.slice(5);var f=FS[S.active];var fl=Object.assign({},S.fs[S.active].filled);fl[cid]=1;setFs(S.active,{filled:fl});var m=f.missing.filter(function(x){return x.id===cid})[0];feedPush('You entered '+m.field+' for '+m.who,'Saved by hand.');render()}}
+});
+render();
+})();
+</script>
+</body>
+</html>
